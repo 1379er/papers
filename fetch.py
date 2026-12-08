@@ -187,6 +187,12 @@ def parse_feed(data):
         if not f["doi"]:
             f["doi"] = doi_from_link(f["link"])
         f["doi"] = re.sub(r"^doi:\s*", "", f["doi"], flags=re.I)
+        # arXiv：RSS 和查询接口给的链接写法不同（有无 v1 后缀），统一成同一个标识，避免重复；
+        # 条目里的 DOI 是它后来发表的期刊版本的，不能拿来当这篇预印本的标识
+        arxiv = re.search(r"arxiv\.org/abs/(.+?)(v\d+)?$", f["link"])
+        if arxiv:
+            f["link"] = "https://arxiv.org/abs/" + arxiv.group(1)
+            f["doi"] = ""
         items.append({
             "title": f["title"],
             "link": f["link"],
@@ -194,7 +200,8 @@ def parse_feed(data):
             "authors": ", ".join(f["authors"]),
             "published": f["date"],
             "doi": f["doi"],
-            "key": ("doi:" + f["doi"].lower()) if f["doi"] else f["link"],
+            "key": ("doi:" + f["doi"].lower()) if f["doi"] else
+                   ("arxiv:" + arxiv.group(1)) if arxiv else f["link"],
         })
     return items
 

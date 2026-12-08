@@ -12,7 +12,10 @@
 #   2) 没有 RSS 的期刊写  crossref:<ISSN>  （通过 Crossref 查最近登记的论文，一般没有摘要）
 
 # ---- arXiv ----
+# 两个来源互为备份（同名的两行会合并成一本，重复的论文只出现一次）：
+# RSS 每天只保留当天一批；查询接口返回最近 200 篇，能覆盖好几天
 arXiv quant-ph | https://rss.arxiv.org/rss/quant-ph
+arXiv quant-ph | https://export.arxiv.org/api/query?search_query=cat:quant-ph&sortBy=submittedDate&sortOrder=descending&max_results=200
 
 # ---- APS ----
 PRL | http://feeds.aps.org/rss/recent/prl.xml
@@ -43,10 +46,10 @@ Quantum Machine Intelligence | https://link.springer.com/search.rss?facet-conten
 AAPPS Bulletin | https://link.springer.com/search.rss?facet-content-type=Article&facet-journal-id=43673&channel-name=x
 Quantum Information Processing | https://link.springer.com/search.rss?facet-content-type=Article&facet-journal-id=11128&channel-name=x
 
-# ---- IOP ----
-New Journal of Physics | https://iopscience.iop.org/journal/rss/1367-2630
-Quantum Science and Technology | https://iopscience.iop.org/journal/rss/2058-9565
-Reports on Progress in Physics | https://iopscience.iop.org/journal/rss/0034-4885
+# ---- IOP（官网 RSS 拒绝 GitHub 服务器访问，用 Crossref）----
+New Journal of Physics | crossref:1367-2630
+Quantum Science and Technology | crossref:2058-9565
+Reports on Progress in Physics | crossref:0034-4885
 
 # ---- Wiley（用 Crossref）----
 Advanced Quantum Technologies | crossref:2511-9044
