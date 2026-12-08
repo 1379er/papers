@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 20
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deploy1.outputs.page_url || steps.deploy2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
 
@@ -49,5 +49,16 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
-      - id: deployment
+      # 刚上传的 artifact 有时要过几秒才能被查到，部署会报 "No artifacts named github-pages"。
+      # 所以先等一会儿再部署，失败了再等 30 秒重试一次。
+      - name: 等待 artifact 就绪
+        run: sleep 15
+      - id: deploy1
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - name: 部署失败时稍等
+        if: steps.deploy1.outcome == 'failure'
+        run: sleep 30
+      - id: deploy2
+        if: steps.deploy1.outcome == 'failure'
         uses: actions/deploy-pages@v5
