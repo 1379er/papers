@@ -240,11 +240,11 @@ async function mark(ids, status) {
   await idbPut(changed);
 }
 
-// 清掉超过保留期、已经处理过（已读 / 已下载）的旧论文；未读和"已选"的永远保留，直到你处理它们
+// 清掉超过保留期的旧论文（"已选"里还没归档的不删）
 async function purge() {
   const cutoff = new Date(Date.now() - state.retain * 864e5).toISOString();
   const old = [];
-  for (const p of papers.values()) if (p.seen < cutoff && isProcessed(p.status)) old.push(p.id);
+  for (const p of papers.values()) if (p.seen < cutoff && p.status !== "starred") old.push(p.id);
   old.forEach(id => papers.delete(id));
   await idbDel(old);
 }
