@@ -1,0 +1,53 @@
+# 定时抓取期刊新论文，并把 site/ 目录发布成网页。
+# 时刻是 UTC：04:17、11:17、16:17、22:17 对应北京时间 12:17、19:17、00:17、06:17。
+# （GitHub 的定时任务常会晚几分钟到几十分钟，属于正常现象。）
+name: fetch
+
+on:
+  schedule:
+    - cron: '17 4,11,16,22 * * *'
+  workflow_dispatch:        # 允许在 Actions 页面手动点"Run workflow"
+  push:                     # 改了订阅列表、页面或脚本后立即跑一次
+    branches: [main]
+    paths:
+      - 'feeds.txt'
+      - 'fetch.py'
+      - 'site/index.html'
+      - '.github/workflows/fetch.yml'
+
+permissions:
+  contents: write           # 把抓到的数据提交回仓库
+  pages: write              # 发布网页
+  id-token: write
+
+concurrency:
+  group: fetch
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 抓取
+        run: python3 fetch.py
+
+      - name: 提交数据
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "fetch $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v5
