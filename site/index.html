@@ -195,6 +195,9 @@ const localDate = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad
 const hm = d => pad(d.getHours()) + ":" + pad(d.getMinutes());
 const mdhm = d => pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + hm(d);
 const rank = name => { const i = state.order.indexOf(name); return i < 0 ? state.order.length : i; };
+// 按期刊的发表日期排序，新的在前；同一天的再按抓取先后
+const pubOf = p => p.published || "";
+const newer = (a, b) => pubOf(a) < pubOf(b) ? 1 : pubOf(a) > pubOf(b) ? -1 : a.ord < b.ord ? 1 : a.ord > b.ord ? -1 : 0;
 // 期刊改过名字时，把旧名字归到新名字下（否则旧批次会显示成另一本"期刊"，排在最后）
 const RENAMED = { "arXiv quant-ph": "arXiv" };
 const fixName = p => { const n = RENAMED[p.source]; if (n) { p.source = n; return true; } return false; };
@@ -444,18 +447,18 @@ function renderList() {
     } else e.textContent = { starred: "还没有选中的论文", done: "还没有已下载的论文", read: "还没有已读的论文" }[state.status];
     list.appendChild(e);
   }
-  // 选了某本期刊：按抓取批次分组；"全部"：按期刊分组（期刊顺序同 feeds.txt）
+  // 选了某本期刊：按发表日期分组；"全部"：按期刊分组（期刊顺序同 feeds.txt）
   let shown = state.papers;
   if (!state.source && !state.more) {
-    shown = shown.slice().sort((x, y) => rank(x.source) - rank(y.source) || (x.ord < y.ord ? 1 : -1));
+    shown = shown.slice().sort((x, y) => rank(x.source) - rank(y.source) || newer(x, y));
   }
   let group = null;
   for (const p of shown) {
-    const g = state.source ? p.seen : p.source;
+    const g = state.source ? pubOf(p) : p.source;
     if (g !== group) {
       group = g;
       const h = el("div", "group");
-      if (state.source) h.textContent = mdhm(new Date(p.seen)) + " 抓取";
+      if (state.source) h.textContent = pubOf(p) ? pubOf(p).slice(5) + " 发表" : "发表日期未知";
       else {
         h.appendChild(el("b", "", p.source));
         if (!state.more) h.appendChild(document.createTextNode(shown.filter(x => x.source === p.source).length + " 篇"));
@@ -520,7 +523,7 @@ function renderActions() {
 function listText() {
   // 按期刊分组（顺序同 feeds.txt），每篇四行
   const picked = state.papers.filter(p => p.status === "starred")
-    .sort((x, y) => rank(x.source) - rank(y.source) || x.source.localeCompare(y.source) || (x.ord < y.ord ? -1 : 1));
+    .sort((x, y) => rank(x.source) - rank(y.source) || x.source.localeCompare(y.source) || newer(y, x));
   return picked.map((p, i) =>
     (i + 1) + ". " + p.title + "\n   " + (p.authors || "") + "\n   " + p.source + "  " + (p.published || "") +
     "\n   " + (p.doi ? "https://doi.org/" + p.doi : p.link) + "\n").join("\n") + "\n";
@@ -567,7 +570,7 @@ function loadPapers() {
   state.all = [...papers.values()].filter(p =>
     p.status === state.status && (!state.source || p.source === state.source) &&
     (!q || (p.title + " " + (p.authors || "") + " " + (p.abstract || "")).toLowerCase().includes(q)))
-    .sort((a, b) => a.ord < b.ord ? 1 : a.ord > b.ord ? -1 : 0);
+    .sort(newer);
   const n = state.status === "starred" ? state.all.length : PAGE;  // 已选页全部显示，复制/归档才完整
   state.papers = state.all.slice(0, n);
   state.more = state.all.length > state.papers.length;
