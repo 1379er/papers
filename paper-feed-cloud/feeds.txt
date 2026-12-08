@@ -1,0 +1,57 @@
+# 订阅源列表。每行格式:   显示名称 | 地址
+# 以 # 开头的行会被忽略。改完后下一次定时抓取自动生效。
+#
+# 地址有两种:
+#   1) RSS 地址。常见规律:
+#        APS:      http://feeds.aps.org/rss/recent/<期刊缩写>.xml
+#        Nature:   https://www.nature.com/<期刊缩写>.rss
+#        arXiv:    https://rss.arxiv.org/rss/<分类>
+#        Springer: https://link.springer.com/search.rss?facet-content-type=Article&facet-journal-id=<期刊编号>&channel-name=x
+#        IOP:      https://iopscience.iop.org/journal/rss/<ISSN>
+#        Wiley:    https://onlinelibrary.wiley.com/feed/<去掉横线的ISSN>/most-recent
+#   2) 没有 RSS 的期刊写  crossref:<ISSN>  （通过 Crossref 查最近登记的论文，一般没有摘要）
+
+# ---- arXiv ----
+arXiv quant-ph | https://rss.arxiv.org/rss/quant-ph
+
+# ---- APS ----
+PRL | http://feeds.aps.org/rss/recent/prl.xml
+PRX | http://feeds.aps.org/rss/recent/prx.xml
+PRX Quantum | http://feeds.aps.org/rss/recent/prxquantum.xml
+PRX Intelligence | http://feeds.aps.org/rss/recent/prxintelligence.xml
+PR Research | http://feeds.aps.org/rss/recent/prresearch.xml
+PR Applied | http://feeds.aps.org/rss/recent/prapplied.xml
+PRA | http://feeds.aps.org/rss/recent/pra.xml
+PRB | http://feeds.aps.org/rss/recent/prb.xml
+RMP | http://feeds.aps.org/rss/recent/rmp.xml
+APS Open Science | http://feeds.aps.org/rss/recent/apsos.xml
+
+# ---- Nature 系列 ----
+Nature Physics | https://www.nature.com/nphys.rss
+Nature Machine Intelligence | https://www.nature.com/natmachintell.rss
+Nature Computational Science | https://www.nature.com/natcomputsci.rss
+Nature Communications (Physical sciences) | https://www.nature.com/subjects/physical-sciences/ncomms.rss
+Communications Physics | https://www.nature.com/commsphys.rss
+npj Quantum Information | https://www.nature.com/npjqi.rss
+
+# ---- Quantum（用 Crossref）----
+Quantum | crossref:2521-327X
+
+# ---- Springer ----
+EPJ Quantum Technology | https://link.springer.com/search.rss?facet-content-type=Article&facet-journal-id=40507&channel-name=x
+Quantum Machine Intelligence | https://link.springer.com/search.rss?facet-content-type=Article&facet-journal-id=42484&channel-name=x
+AAPPS Bulletin | https://link.springer.com/search.rss?facet-content-type=Article&facet-journal-id=43673&channel-name=x
+Quantum Information Processing | https://link.springer.com/search.rss?facet-content-type=Article&facet-journal-id=11128&channel-name=x
+
+# ---- IOP ----
+New Journal of Physics | https://iopscience.iop.org/journal/rss/1367-2630
+Quantum Science and Technology | https://iopscience.iop.org/journal/rss/2058-9565
+Reports on Progress in Physics | https://iopscience.iop.org/journal/rss/0034-4885
+
+# ---- Wiley（用 Crossref）----
+Advanced Quantum Technologies | crossref:2511-9044
+
+# ---- 没有 RSS，用 Crossref ----
+SCPMA | crossref:1674-7348
+SCIS | crossref:1674-733X
+Frontiers of Physics | crossref:2095-0462

@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="论文">
+<title>新论文</title>
+<style>
+:root {
+  --bg: #f3f2ee; --card: #ffffff; --text: #1d1d1b; --muted: #74736c; --line: #e3e2db;
+  --accent: #b4540a; --accent-bg: #fdf4e6; --seg: #e7e6df; --btn: #1d1d1b; --btn-text: #ffffff;
+  --shadow: 0 1px 2px rgba(0,0,0,.05); --fetch: #1f2d4a; --todo: #b23a30;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #131312; --card: #1e1e1c; --text: #ecebe5; --muted: #98978e; --line: #32322e;
+    --accent: #f0a04b; --accent-bg: #2f2418; --seg: #252522; --btn: #ecebe5; --btn-text: #131312;
+    --shadow: none; --fetch: #34497a; --todo: #b9463b;
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+}
+body.nofooter { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+button { font: inherit; color: inherit; cursor: pointer; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 12px; }
+
+/* 顶部：分段标签 + 期刊条 */
+header {
+  position: sticky; top: 0; z-index: 5; background: var(--bg);
+  border-bottom: 1px solid var(--line); padding-top: calc(8px + env(safe-area-inset-top));
+}
+.tabs { display: flex; gap: 2px; background: var(--seg); border-radius: 11px; padding: 3px; }
+.tabs button {
+  flex: 1; background: none; border: 0; border-radius: 9px; padding: 7px 2px;
+  color: var(--muted); font-size: 14.5px; white-space: nowrap;
+}
+.tabs button.on { background: var(--card); color: var(--text); font-weight: 600; box-shadow: var(--shadow); }
+.tabs .n { font-size: 12px; font-variant-numeric: tabular-nums; margin-left: 4px; color: var(--accent); font-weight: 600; }
+.subtabs { margin-top: 12px; }
+.chips { display: flex; gap: 7px; overflow-x: auto; padding: 10px 12px; scrollbar-width: none; max-width: 760px; margin: 0 auto; }
+.chips::-webkit-scrollbar { display: none; }
+.chips button {
+  flex: none; border: 1px solid var(--line); background: var(--card); border-radius: 999px;
+  padding: 5px 12px; font-size: 14px; white-space: nowrap;
+}
+.chips button .n { margin-left: 6px; color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.chips button.on { background: var(--btn); color: var(--btn-text); border-color: var(--btn); font-weight: 600; }
+.chips button.on .n { color: inherit; opacity: .7; }
+
+/* 抓取栏（只在未读页） */
+.fetchbar {
+  display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 10px 10px 14px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow);
+}
+.fetchbar .last { flex: 1; min-width: 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
+.fetchbar .last b { display: block; color: var(--text); font-weight: 600; font-size: 14px; }
+.fetchbar .err { color: #c0392b; }
+#refresh {
+  flex: none; padding: 9px 14px; border-radius: 10px; border: 0;
+  background: var(--fetch); color: #fff; font-weight: 600; white-space: nowrap;
+}
+#refresh.todo { background: var(--todo); }
+#refresh:disabled { opacity: .55; }
+.search {
+  width: 100%; margin-top: 10px; padding: 8px 12px; font: inherit; font-size: 15px; color: inherit;
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px; -webkit-appearance: none;
+}
+
+/* 列表 */
+.group {
+  display: flex; align-items: baseline; gap: 8px; margin: 20px 4px 8px;
+  font-size: 13px; color: var(--muted);
+}
+.group b { font-size: 15px; color: var(--text); }
+.card {
+  display: flex; gap: 4px; background: var(--card); border: 1px solid var(--line);
+  border-radius: 14px; margin: 8px 0; padding: 12px 4px 12px 14px; box-shadow: var(--shadow);
+}
+.card.starred { border-color: var(--accent); background: var(--accent-bg); }
+.body { flex: 1; min-width: 0; }
+.meta { font-size: 12.5px; color: var(--muted); }
+.title { font-size: 16px; font-weight: 600; line-height: 1.38; margin: 2px 0 4px; overflow-wrap: anywhere; }
+.authors { font-size: 13.5px; color: var(--muted); }
+.abstract { font-size: 14.5px; margin-top: 6px; overflow-wrap: anywhere; }
+.card:not(.open) .authors { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card:not(.open) .abstract {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+}
+.link { display: none; margin-top: 8px; color: var(--accent); font-size: 14.5px; text-decoration: none; }
+.card.open .link, body.show-links .link { display: inline-block; }
+.star {
+  flex: none; width: 48px; align-self: stretch; background: none; border: 0;
+  font-size: 25px; line-height: 1; color: var(--muted); opacity: .75;
+}
+.card.starred .star { color: var(--accent); opacity: 1; }
+.empty { text-align: center; color: var(--muted); padding: 64px 16px; }
+.empty b { display: block; color: var(--text); font-size: 17px; margin-bottom: 6px; }
+.more {
+  display: block; width: 100%; margin: 12px 0; padding: 12px; background: none;
+  border: 1px dashed var(--line); border-radius: 12px; color: var(--muted);
+}
+.hint { font-size: 13px; color: var(--muted); margin: 14px 4px 0; }
+
+/* 底部操作栏 */
+footer {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--bg);
+  border-top: 1px solid var(--line); padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+}
+footer .row { display: flex; gap: 8px; max-width: 760px; margin: 0 auto; }
+footer button {
+  flex: 1; padding: 13px 8px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--card); font-size: 15px;
+}
+footer button.primary { background: var(--btn); color: var(--btn-text); border-color: var(--btn); font-weight: 600; }
+footer button:disabled { opacity: .4; }
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(100px + env(safe-area-inset-bottom));
+  background: var(--btn); color: var(--btn-text); padding: 10px 16px; border-radius: 999px;
+  font-size: 14.5px; z-index: 9; display: none; max-width: 92vw; text-align: center;
+}
+.toast button { background: none; border: 0; color: inherit; text-decoration: underline; margin-left: 10px; }
+
+details { margin: 28px 4px 0; font-size: 13.5px; color: var(--muted); }
+details summary { padding: 6px 0; }
+details table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+details td { padding: 4px 6px 4px 0; vertical-align: top; border-top: 1px solid var(--line); }
+details .err { color: #c0392b; }
+.sheet {
+  position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.5); display: none;
+  align-items: flex-end; justify-content: center;
+}
+.sheet .box {
+  background: var(--card); width: 100%; max-width: 760px; border-radius: 16px 16px 0 0;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+}
+.sheet textarea {
+  width: 100%; height: 50vh; font: 13px/1.45 ui-monospace, Menlo, monospace; color: inherit;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px;
+}
+.sheet button { width: 100%; margin-top: 10px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap"><div class="tabs" id="tabs"></div></div>
+  <div class="chips" id="chips"></div>
+</header>
+<main class="wrap">
+  <div class="tabs subtabs" id="subtabs" hidden></div>
+  <div class="fetchbar" id="fetchbar">
+    <div class="last" id="last"></div>
+    <button id="refresh">抓取新论文</button>
+  </div>
+  <input class="search" id="search" type="search" placeholder="搜索标题 / 作者 / 摘要" enterkeyhint="search">
+  <div class="hint" id="hint" hidden></div>
+  <div id="list"></div>
+  <details id="feeds">
+    <summary>各期刊抓取状态</summary>
+    <div id="feedinfo"></div>
+  </details>
+</main>
+<footer id="footer"><div class="row" id="actions"></div></footer>
+<div class="toast" id="toast"></div>
+<div class="sheet" id="sheet"><div class="box">
+  <textarea id="sheettext" readonly></textarea>
+  <button id="sheetclose">关闭</button>
+</div></div>
+
+<script>
+const TABS = [["new", "未读"], ["starred", "已选"], ["processed", "已处理"]];
+const SUBTABS = [["done", "已下载"], ["read", "已读"]];  // "已处理"下面的两类
+const isProcessed = st => st === "done" || st === "read";
+const PAGE = 100;  // 每次显示多少篇
+
+// source: null = 自动（未读页选第一本有未读的期刊，其他页选"全部"）；"" = 全部；其他 = 期刊名
+const state = { status: "new", source: null, q: "", all: [], papers: [], more: false, sub: "done",
+                order: [], feeds: [], retain: 30 };
+const $ = id => document.getElementById(id);
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+const pad = n => String(n).padStart(2, "0");
+const localDate = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const hm = d => pad(d.getHours()) + ":" + pad(d.getMinutes());
+const mdhm = d => pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + hm(d);
+const rank = name => { const i = state.order.indexOf(name); return i < 0 ? state.order.length : i; };
+
+// ---------- 本地数据：论文和标记都存在这台手机的浏览器里 (IndexedDB) ----------
+const papers = new Map();   // id -> 论文（含 status / seen / ord）
+let db = null;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const r = indexedDB.open("paper-feed", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("papers", { keyPath: "id" });
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+  });
+}
+function idb(mode, work) {
+  return new Promise((resolve, reject) => {
+    const t = db.transaction("papers", mode);
+    let result;
+    t.oncomplete = () => resolve(result);
+    t.onerror = t.onabort = () => reject(t.error);
+    const r = work(t.objectStore("papers"));
+    if (r) r.onsuccess = () => { result = r.result; };
+  });
+}
+const idbAll = () => idb("readonly", s => s.getAll());
+const idbPut = list => db && list.length ? idb("readwrite", s => { list.forEach(p => s.put(p)); }) : Promise.resolve();
+const idbDel = ids => db && ids.length ? idb("readwrite", s => { ids.forEach(i => s.delete(i)); }) : Promise.resolve();
+
+// 小量的记录（已载入的批次、上次取出的情况、期刊顺序）放 localStorage
+let meta = { ingested: [], lastTake: null, order: [] };
+try { meta = Object.assign(meta, JSON.parse(localStorage.getItem("pf_meta") || "{}")); } catch (e) {}
+const saveMeta = () => { try { localStorage.setItem("pf_meta", JSON.stringify(meta)); } catch (e) {} };
+state.order = meta.order || [];
+
+async function mark(ids, status) {
+  const changed = [];
+  for (const id of ids) {
+    const p = papers.get(id);
+    if (p) { p.status = status; changed.push(p); }
+  }
+  await idbPut(changed);
+}
+
+// 清掉超过保留期的旧论文（"已选"里还没归档的不删）
+async function purge() {
+  const cutoff = new Date(Date.now() - state.retain * 864e5).toISOString();
+  const old = [];
+  for (const p of papers.values()) if (p.seen < cutoff && p.status !== "starred") old.push(p.id);
+  old.forEach(id => papers.delete(id));
+  await idbDel(old);
+}
+
+function summary() {
+  const counts = { new: 0, starred: 0, done: 0, read: 0 }, per = {};
+  for (const p of papers.values()) {
+    counts[p.status] = (counts[p.status] || 0) + 1;
+    if (p.status === state.status) per[p.source] = (per[p.source] || 0) + 1;
+  }
+  const sources = Object.keys(per).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
+    .map(s => ({ source: s, n: per[s] }));
+  return { counts, sources };
+}
+
+// ---------- 云端数据 ----------
+async function getJSON(path) {
+  const r = await fetch(path, { cache: "no-store" });
+  if (!r.ok) throw new Error(path + " " + r.status);
+  return r.json();
+}
+function applyIndex(idx) {
+  state.order = meta.order = idx.order || [];
+  state.feeds = idx.feeds || [];
+  state.retain = idx.retention_days || 30;
+  saveMeta();
+}
+
+// "抓取新论文"：把云端已经抓好、这台手机还没载入的批次取下来，放进未读
+async function takeNew() {
+  const idx = await getJSON("data/index.json");
+  applyIndex(idx);
+  const cutoff = Date.now() - state.retain * 864e5;
+  const todo = idx.batches.filter(b => !meta.ingested.includes(b.file) && Date.parse(b.time) >= cutoff);
+  let added = 0;
+  for (const b of todo) {
+    const list = await getJSON("data/batches/" + b.file);
+    const fresh = [];
+    list.forEach((p, i) => {
+      if (papers.has(p.id)) return;
+      p.status = "new";
+      p.seen = b.time;                                   // 云端抓到它的时间
+      p.ord = b.time + "#" + String(i).padStart(5, "0");  // 排序用：越大越新
+      papers.set(p.id, p);
+      fresh.push(p);
+    });
+    await idbPut(fresh);
+    added += fresh.length;
+    meta.ingested.push(b.file);
+    saveMeta();
+  }
+  meta.ingested = meta.ingested.filter(f => idx.batches.some(b => b.file === f));
+  meta.lastTake = { at: new Date().toISOString(), n: added, cloud: idx.updated };
+  saveMeta();
+  await purge();
+  return added;
+}
+
+// ---------- 界面 ----------
+let toastTimer;
+function toast(msg, undo) {
+  const t = $("toast");
+  t.textContent = msg;
+  if (undo) {
+    const b = el("button", "", "撤销");
+    b.onclick = () => { t.style.display = "none"; undo(); };
+    t.appendChild(b);
+  }
+  t.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.style.display = "none", undo ? 7000 : 4000);
+}
+
+function renderHeader() {
+  const s = summary();
+  const isNew = state.status === "new";
+
+  const tabs = $("tabs");
+  tabs.replaceChildren();
+  const go = st => { state.status = st; state.source = null; state.q = ""; $("search").value = ""; reload(); };
+  for (const [key, label] of TABS) {
+    const on = key === "processed" ? isProcessed(state.status) : key === state.status;
+    const b = el("button", on ? "on" : "", label);
+    if (key !== "processed" && s.counts[key]) b.appendChild(el("span", "n", s.counts[key]));
+    b.onclick = () => go(key === "processed" ? state.sub : key);
+    tabs.appendChild(b);
+  }
+  const sub = $("subtabs");
+  sub.replaceChildren();
+  sub.hidden = !isProcessed(state.status);
+  for (const [key, label] of SUBTABS) {
+    const b = el("button", key === state.status ? "on" : "", label);
+    b.onclick = () => { state.sub = key; go(key); };
+    sub.appendChild(b);
+  }
+
+  // 期刊条：未读页默认停在第一本有未读的期刊上，"全部"放最后
+  const names = s.sources.map(x => x.source);
+  if (state.source === null || (state.source && !names.includes(state.source))) {
+    state.source = isNew && names.length ? names[0] : "";
+  }
+  const total = s.sources.reduce((a, x) => a + x.n, 0);
+  const allChip = { source: "", n: total };
+  const chipList = isNew ? s.sources.concat([allChip]) : [allChip].concat(s.sources);
+  const chips = $("chips");
+  chips.replaceChildren();
+  let active = null;
+  for (const x of chipList) {
+    const b = el("button", x.source === state.source ? "on" : "", x.source || "全部");
+    b.appendChild(el("span", "n", x.n));
+    b.onclick = () => { state.source = x.source; reload(); };
+    chips.appendChild(b);
+    if (x.source === state.source) active = b;
+  }
+  chips.hidden = !total;
+  if (active && active.scrollIntoView) active.scrollIntoView({ inline: "center", block: "nearest" });
+
+  // 抓取栏：今天还没点过按钮 -> 红色"今日未抓取"；点过 -> 蓝色，显示云端抓取完成时间和取出篇数
+  $("fetchbar").hidden = !isNew;
+  $("feeds").hidden = !isNew || !state.feeds.length;
+  const last = $("last");
+  last.replaceChildren();
+  const take = meta.lastTake;
+  const takenToday = !!(take && localDate(new Date(take.at)) === localDate(new Date()));
+  $("refresh").classList.toggle("todo", !takenToday);
+  if (takenToday) {
+    last.appendChild(el("b", "", "抓取完成于 " + hm(new Date(take.cloud || take.at))));
+    last.appendChild(document.createTextNode("取出 " + take.n + " 篇"));
+  } else {
+    last.appendChild(el("b", "", "今日未抓取"));
+  }
+  const failed = state.feeds.filter(f => f.last_error).length;
+  if (failed) last.appendChild(el("span", "err", " · " + failed + " 个源失败"));
+
+  const info = $("feedinfo");
+  info.replaceChildren();
+  const table = el("table");
+  for (const f of state.feeds.slice().sort((a, b) => rank(a.name) - rank(b.name))) {
+    const tr = el("tr");
+    tr.appendChild(el("td", "", f.name));
+    tr.appendChild(el("td", "", f.last_run ? mdhm(new Date(f.last_run)) : ""));
+    tr.appendChild(el("td", f.last_error ? "err" : "", f.last_error ? "失败: " + f.last_error : "+" + f.last_new));
+    table.appendChild(tr);
+  }
+  info.appendChild(table);
+
+  const hint = { done: "已下载的论文。点 ☆ 可移回「已选」。", read: "看过没选的论文。点 ☆ 可移到「已选」。" }[state.status];
+  $("hint").hidden = !hint || !total;
+  $("hint").textContent = hint || "";
+  document.body.classList.toggle("show-links", state.status === "starred");
+  const hasFooter = isNew || state.status === "starred";
+  $("footer").hidden = !hasFooter;
+  document.body.classList.toggle("nofooter", !hasFooter);
+}
+
+function baseStatus() { return state.status === "new" ? "new" : state.status === "done" ? "done" : "read"; }
+
+function card(p) {
+  const c = el("div", "card" + (p.status === "starred" ? " starred" : ""));
+  const body = el("div", "body");
+  const metaLine = [state.source ? "" : p.source, p.published].filter(Boolean).join(" · ");
+  if (metaLine) body.appendChild(el("div", "meta", metaLine));
+  body.appendChild(el("div", "title", p.title));
+  if (p.authors) body.appendChild(el("div", "authors", p.authors));
+  if (p.abstract) body.appendChild(el("div", "abstract", p.abstract));
+  const a = el("a", "link", "打开原文 ↗");
+  a.href = p.doi ? "https://doi.org/" + p.doi : p.link;
+  a.target = "_blank";
+  a.rel = "noopener";
+  a.onclick = e => e.stopPropagation();
+  body.appendChild(a);
+  body.onclick = () => c.classList.toggle("open");
+  const star = el("button", "star", p.status === "starred" ? "★" : "☆");
+  star.setAttribute("aria-label", "选中");
+  star.onclick = async () => {
+    const next = p.status === "starred" ? baseStatus() : "starred";
+    c.classList.toggle("starred", next === "starred");
+    star.textContent = next === "starred" ? "★" : "☆";
+    try { await mark([p.id], next); } catch (e) { toast("保存失败"); }
+    renderActions();
+  };
+  c.appendChild(body);
+  c.appendChild(star);
+  return c;
+}
+
+function renderList() {
+  const list = $("list");
+  list.replaceChildren();
+  if (!state.papers.length) {
+    const e = el("div", "empty");
+    if (state.q) e.textContent = "没有匹配的论文";
+    else if (state.status === "new") {
+      e.appendChild(el("b", "", papers.size ? "全部看完了" : "还没有论文"));
+      e.appendChild(document.createTextNode("点上面的「抓取新论文」取出云端抓到的新论文"));
+    } else e.textContent = { starred: "还没有选中的论文", done: "还没有已下载的论文", read: "还没有已读的论文" }[state.status];
+    list.appendChild(e);
+  }
+  // 选了某本期刊：按抓取批次分组；"全部"：按期刊分组（期刊顺序同 feeds.txt）
+  let shown = state.papers;
+  if (!state.source && !state.more) {
+    shown = shown.slice().sort((x, y) => rank(x.source) - rank(y.source) || (x.ord < y.ord ? 1 : -1));
+  }
+  let group = null;
+  for (const p of shown) {
+    const g = state.source ? p.seen : p.source;
+    if (g !== group) {
+      group = g;
+      const h = el("div", "group");
+      if (state.source) h.textContent = mdhm(new Date(p.seen)) + " 抓取";
+      else {
+        h.appendChild(el("b", "", p.source));
+        if (!state.more) h.appendChild(document.createTextNode(shown.filter(x => x.source === p.source).length + " 篇"));
+      }
+      list.appendChild(h);
+    }
+    list.appendChild(card(p));
+  }
+  if (state.more) {
+    const m = el("button", "more", "加载更多（还有 " + (state.all.length - state.papers.length) + " 篇）");
+    m.onclick = () => showMore();
+    list.appendChild(m);
+  }
+  renderActions();
+}
+
+function renderActions() {
+  const row = $("actions");
+  row.replaceChildren();
+  if (state.status === "new") {
+    const rest = state.papers.filter(p => p.status === "new");
+    const picked = state.papers.length - rest.length;
+    let label = state.source ? "本刊看完" : "看完了";
+    if (rest.length) label += " · 清掉未选的 " + rest.length + " 篇";
+    if (picked) label += "（已选 " + picked + "）";
+    const b = el("button", "primary", label);
+    b.disabled = !state.papers.length;
+    b.onclick = async () => {
+      const ids = rest.map(p => p.id);
+      const from = state.source;
+      await mark(ids, "read");
+      if (from) {
+        // 这本还有没显示完的就留在这本，否则跳到下一本有未读的期刊
+        const names = summary().sources.map(x => x.source);
+        if (!names.includes(from)) state.source = names.find(n => rank(n) > rank(from)) || names[0] || "";
+      }
+      reload();
+      window.scrollTo(0, 0);
+      if (ids.length) {
+        const moved = from && state.source && state.source !== from ? "，接着看 " + state.source : "";
+        toast("已清掉 " + ids.length + " 篇" + moved, async () => { await mark(ids, "new"); state.source = from; reload(); });
+      }
+    };
+    row.appendChild(b);
+  } else if (state.status === "starred") {
+    const n = state.papers.filter(p => p.status === "starred").length;
+    const copy = el("button", "primary", "复制清单" + (n ? "（" + n + " 篇）" : ""));
+    copy.onclick = copyList;
+    const done = el("button", "", "全部已下载");
+    done.onclick = async () => {
+      const ids = state.papers.filter(p => p.status === "starred").map(p => p.id);
+      if (!ids.length) return;
+      await mark(ids, "done");
+      reload();
+      toast("已归档 " + ids.length + " 篇", async () => { await mark(ids, "starred"); reload(); });
+    };
+    copy.disabled = done.disabled = !n;
+    row.append(copy, done);
+  }
+}
+
+function listText() {
+  // 按期刊分组（顺序同 feeds.txt），每篇四行
+  const picked = state.papers.filter(p => p.status === "starred")
+    .sort((x, y) => rank(x.source) - rank(y.source) || x.source.localeCompare(y.source) || (x.ord < y.ord ? -1 : 1));
+  return picked.map((p, i) =>
+    (i + 1) + ". " + p.title + "\n   " + (p.authors || "") + "\n   " + p.source + "  " + (p.published || "") +
+    "\n   " + (p.doi ? "https://doi.org/" + p.doi : p.link) + "\n").join("\n") + "\n";
+}
+
+function copySync(text) {
+  // 在点击事件里同步完成，iPhone 才允许写剪贴板
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px";
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+  return ok;
+}
+
+function copyList() {
+  const text = listText();
+  const n = state.papers.filter(p => p.status === "starred").length;
+  if (copySync(text)) return toast("已复制 " + n + " 篇到剪贴板");
+  if (navigator.clipboard) {
+    return navigator.clipboard.writeText(text).then(
+      () => toast("已复制 " + n + " 篇到剪贴板"), () => showSheet(text));
+  }
+  showSheet(text);
+}
+function showSheet(text) {
+  // 只有浏览器彻底拒绝写剪贴板时才会走到这里
+  $("sheettext").value = text;
+  $("sheet").style.display = "flex";
+  $("sheettext").focus();
+  $("sheettext").select();
+}
+$("sheetclose").onclick = () => $("sheet").style.display = "none";
+
+// 取出当前标签/期刊/搜索条件下的论文（快照：之后点 ☆ 不会让卡片从眼前消失）
+function loadPapers() {
+  const q = state.q.toLowerCase();
+  state.all = [...papers.values()].filter(p =>
+    p.status === state.status && (!state.source || p.source === state.source) &&
+    (!q || (p.title + " " + (p.authors || "") + " " + (p.abstract || "")).toLowerCase().includes(q)))
+    .sort((a, b) => a.ord < b.ord ? 1 : a.ord > b.ord ? -1 : 0);
+  const n = state.status === "starred" ? state.all.length : PAGE;  // 已选页全部显示，复制/归档才完整
+  state.papers = state.all.slice(0, n);
+  state.more = state.all.length > state.papers.length;
+  renderList();
+}
+function showMore() {
+  state.papers = state.all.slice(0, state.papers.length + PAGE);
+  state.more = state.all.length > state.papers.length;
+  renderList();
+}
+function reload() {
+  renderHeader();
+  loadPapers();
+}
+
+let searchTimer;
+$("search").oninput = e => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => { state.q = e.target.value.trim(); loadPapers(); }, 300);
+};
+$("refresh").onclick = async () => {
+  const btn = $("refresh");
+  btn.textContent = "抓取中…";
+  btn.disabled = true;
+  try {
+    const added = await takeNew();
+    state.source = state.status === "new" ? null : state.source;
+    reload();
+    toast("抓取完成，取出 " + added + " 篇");
+  } catch (e) {
+    reload();
+    toast("连接不上，请检查网络后再试");
+  }
+  btn.textContent = "抓取新论文";
+  btn.disabled = false;
+};
+
+(async () => {
+  try {
+    db = await openDB();
+    (await idbAll()).forEach(p => papers.set(p.id, p));
+  } catch (e) {
+    db = null;
+    toast("这个浏览器不允许保存数据（可能是无痕模式），标记关掉页面后会丢失");
+  }
+  // 请求浏览器不要自动清理本站数据
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  await purge();
+  reload();
+  // 顺便拿一下云端的期刊顺序和抓取状态（不会把新论文放进未读，那要等你点按钮）
+  try { applyIndex(await getJSON("data/index.json")); reload(); } catch (e) {}
+})();
+</script>
+</body>
+</html>
