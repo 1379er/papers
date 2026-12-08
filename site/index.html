@@ -195,6 +195,9 @@ const localDate = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad
 const hm = d => pad(d.getHours()) + ":" + pad(d.getMinutes());
 const mdhm = d => pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + hm(d);
 const rank = name => { const i = state.order.indexOf(name); return i < 0 ? state.order.length : i; };
+// 期刊改过名字时，把旧名字归到新名字下（否则旧批次会显示成另一本"期刊"，排在最后）
+const RENAMED = { "arXiv quant-ph": "arXiv" };
+const fixName = p => { const n = RENAMED[p.source]; if (n) { p.source = n; return true; } return false; };
 
 // ---------- 本地数据：论文和标记都存在这台手机的浏览器里 (IndexedDB) ----------
 const papers = new Map();   // id -> 论文（含 status / seen / ord）
@@ -282,6 +285,7 @@ async function takeNew() {
     const fresh = [];
     list.forEach((p, i) => {
       if (papers.has(p.id)) return;
+      fixName(p);
       p.status = "new";
       p.seen = b.time;                                   // 云端抓到它的时间
       p.ord = b.time + "#" + String(i).padStart(5, "0");  // 排序用：越大越新
@@ -604,7 +608,9 @@ $("refresh").onclick = async () => {
 (async () => {
   try {
     db = await openDB();
-    (await idbAll()).forEach(p => papers.set(p.id, p));
+    const renamed = [];
+    (await idbAll()).forEach(p => { if (fixName(p)) renamed.push(p); papers.set(p.id, p); });
+    await idbPut(renamed);
   } catch (e) {
     db = null;
     toast("这个浏览器不允许保存数据（可能是无痕模式），标记关掉页面后会丢失");
