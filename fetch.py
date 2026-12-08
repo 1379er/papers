@@ -124,7 +124,40 @@ def fetch_crossref(issn):
     return items
 
 
+def fetch_crossref_recent(issn, days=7):
+    """按出版日期查最近几天上线的论文。feeds.txt 里写 crossref-pub:ISSN
+    用作 RSS 的备份：APS 的 RSS 每期只放一部分论文，漏掉的从这里补上（Crossref 一般没有摘要）。
+    不能按登记时间查：APS 往往提前几周登记 DOI，论文上线时它早已排到后面去了。"""
+    today = datetime.now(timezone.utc).date()
+    url = ("https://api.crossref.org/journals/%s/works?filter=from-pub-date:%s,until-pub-date:%s"
+           "&sort=published&order=desc&rows=1000&select=DOI,title,author,issued,abstract,type"
+           % (issn, today - timedelta(days=days), today))
+    data = json.loads(fetch_url(url))
+    items = []
+    for it in data["message"]["items"]:
+        title = clean((it.get("title") or [""])[0])
+        doi = it.get("DOI", "")
+        if not title or not doi or it.get("type", "journal-article") != "journal-article":
+            continue
+        authors = ", ".join(
+            " ".join(x for x in (a.get("given"), a.get("family")) if x) or a.get("name", "")
+            for a in it.get("author", []))
+        parts = (it.get("issued", {}).get("date-parts") or [[]])[0]
+        items.append({
+            "title": title,
+            "link": "https://doi.org/" + doi,
+            "abstract": re.sub(r"^Abstract\s*", "", clean(it.get("abstract", ""))),
+            "authors": authors,
+            "published": "-".join("%02d" % x for x in parts),
+            "doi": doi,
+            "key": "doi:" + doi.lower(),
+        })
+    return items
+
+
 def fetch_items(url):
+    if url.lower().startswith("crossref-pub:"):
+        return fetch_crossref_recent(url.split(":", 1)[1].strip())
     if url.lower().startswith("crossref:"):
         return fetch_crossref(url.split(":", 1)[1].strip())
     return parse_feed(fetch_url(url))

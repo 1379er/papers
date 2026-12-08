@@ -10,6 +10,7 @@
 #        IOP:      https://iopscience.iop.org/journal/rss/<ISSN>
 #        Wiley:    https://onlinelibrary.wiley.com/feed/<去掉横线的ISSN>/most-recent
 #   2) 没有 RSS 的期刊写  crossref:<ISSN>  （通过 Crossref 查最近登记的论文，一般没有摘要）
+#   3) crossref-pub:<ISSN>  通过 Crossref 查最近 7 天出版的论文，给 RSS 不全的期刊做备份
 
 # ---- arXiv ----
 # 两个来源互为备份（同名的两行会合并成一本，重复的论文只出现一次）：
@@ -18,16 +19,28 @@ arXiv | https://rss.arxiv.org/rss/quant-ph
 arXiv | https://export.arxiv.org/api/query?search_query=cat:quant-ph&sortBy=submittedDate&sortOrder=descending&max_results=200
 
 # ---- APS ----
+# APS 的 RSS 每期只放一部分论文（常漏一半以上），所以每本都加一行 Crossref 备份，
+# 按出版日期补上最近 7 天漏掉的（这些补上的一般没有摘要）。同名两行会合并去重。
 PRL | http://feeds.aps.org/rss/recent/prl.xml
+PRL | crossref-pub:1079-7114
 PRX | http://feeds.aps.org/rss/recent/prx.xml
+PRX | crossref-pub:2160-3308
 PRX Quantum | http://feeds.aps.org/rss/recent/prxquantum.xml
+PRX Quantum | crossref-pub:2691-3399
 PRX Intelligence | http://feeds.aps.org/rss/recent/prxintelligence.xml
+PRX Intelligence | crossref-pub:3070-0329
 PR Research | http://feeds.aps.org/rss/recent/prresearch.xml
+PR Research | crossref-pub:2643-1564
 PR Applied | http://feeds.aps.org/rss/recent/prapplied.xml
+PR Applied | crossref-pub:2331-7019
 PRA | http://feeds.aps.org/rss/recent/pra.xml
+PRA | crossref-pub:2469-9934
 PRB | http://feeds.aps.org/rss/recent/prb.xml
+PRB | crossref-pub:2469-9969
 RMP | http://feeds.aps.org/rss/recent/rmp.xml
+RMP | crossref-pub:1539-0756
 APS Open Science | http://feeds.aps.org/rss/recent/apsos.xml
+APS Open Science | crossref-pub:3070-2240
 
 # ---- Nature 系列 ----
 Nature Physics | https://www.nature.com/nphys.rss
