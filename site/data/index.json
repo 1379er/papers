@@ -1,7 +1,8 @@
 {
- "updated": "2026-12-08T06:57:22Z",
+ "updated": "2026-12-08T07:00:25Z",
  "retention_days": 30,
  "order": [
+  "arXiv quant-ph",
   "arXiv quant-ph",
   "PRL",
   "PRX",
@@ -35,177 +36,183 @@
  "feeds": [
   {
    "name": "arXiv quant-ph",
-   "last_run": "2026-12-08T06:57:22Z",
+   "last_run": "2026-12-08T07:00:25Z",
    "last_error": null,
    "last_new": 0
+  },
+  {
+   "name": "arXiv quant-ph",
+   "last_run": "2026-12-08T07:00:25Z",
+   "last_error": null,
+   "last_new": 200
   },
   {
    "name": "PRL",
-   "last_run": "2026-12-08T06:57:22Z",
+   "last_run": "2026-12-08T07:00:25Z",
    "last_error": null,
-   "last_new": 100
+   "last_new": 0
   },
   {
    "name": "PRX",
-   "last_run": "2026-12-08T06:57:22Z",
+   "last_run": "2026-12-08T07:00:25Z",
    "last_error": null,
-   "last_new": 100
+   "last_new": 0
   },
   {
    "name": "PRX Quantum",
-   "last_run": "2026-12-08T06:57:22Z",
+   "last_run": "2026-12-08T07:00:25Z",
    "last_error": null,
-   "last_new": 100
+   "last_new": 0
   },
   {
    "name": "PRX Intelligence",
-   "last_run": "2026-12-08T06:57:22Z",
+   "last_run": "2026-12-08T07:00:25Z",
    "last_error": null,
-   "last_new": 50
+   "last_new": 0
   },
   {
    "name": "PR Research",
-   "last_run": "2026-12-08T06:57:22Z",
+   "last_run": "2026-12-08T07:00:25Z",
    "last_error": null,
-   "last_new": 100
+   "last_new": 0
   },
   {
    "name": "PR Applied",
-   "last_run": "2026-12-08T06:57:22Z",
+   "last_run": "2026-12-08T07:00:25Z",
    "last_error": null,
-   "last_new": 100
+   "last_new": 0
   },
   {
    "name": "PRA",
-   "last_run": "2026-12-08T06:57:22Z",
+   "last_run": "2026-12-08T07:00:25Z",
    "last_error": null,
-   "last_new": 100
+   "last_new": 0
   },
   {
    "name": "PRB",
-   "last_run": "2026-12-08T06:57:22Z",
+   "last_run": "2026-12-08T07:00:25Z",
    "last_error": null,
-   "last_new": 100
+   "last_new": 0
   },
   {
    "name": "RMP",
-   "last_run": "2026-12-08T06:57:22Z",
+   "last_run": "2026-12-08T07:00:25Z",
    "last_error": null,
-   "last_new": 100
+   "last_new": 0
   },
   {
    "name": "APS Open Science",
-   "last_run": "2026-12-08T06:57:22Z",
+   "last_run": "2026-12-08T07:00:25Z",
    "last_error": null,
-   "last_new": 100
+   "last_new": 0
   },
   {
    "name": "Nature Physics",
-   "last_run": "2026-12-08T06:57:22Z",
+   "last_run": "2026-12-08T07:00:25Z",
    "last_error": null,
-   "last_new": 8
+   "last_new": 0
   },
   {
    "name": "Nature Machine Intelligence",
-   "last_run": "2026-12-08T06:57:22Z",
+   "last_run": "2026-12-08T07:00:25Z",
    "last_error": null,
-   "last_new": 8
+   "last_new": 0
   },
   {
    "name": "Nature Computational Science",
-   "last_run": "2026-12-08T06:57:22Z",
+   "last_run": "2026-12-08T07:00:25Z",
    "last_error": null,
-   "last_new": 8
+   "last_new": 0
   },
   {
    "name": "Nature Communications (Physical sciences)",
-   "last_run": "2026-12-08T06:57:22Z",
+   "last_run": "2026-12-08T07:00:25Z",
    "last_error": null,
-   "last_new": 30
+   "last_new": 0
   },
   {
    "name": "Communications Physics",
-   "last_run": "2026-12-08T06:57:22Z",
+   "last_run": "2026-12-08T07:00:25Z",
    "last_error": null,
-   "last_new": 8
+   "last_new": 0
   },
   {
    "name": "npj Quantum Information",
-   "last_run": "2026-12-08T06:57:22Z",
+   "last_run": "2026-12-08T07:00:25Z",
    "last_error": null,
-   "last_new": 8
+   "last_new": 0
   },
   {
    "name": "Quantum",
-   "last_run": "2026-12-08T06:57:22Z",
+   "last_run": "2026-12-08T07:00:25Z",
    "last_error": null,
-   "last_new": 60
+   "last_new": 0
   },
   {
    "name": "EPJ Quantum Technology",
-   "last_run": "2026-12-08T06:57:22Z",
+   "last_run": "2026-12-08T07:00:25Z",
    "last_error": null,
-   "last_new": 20
+   "last_new": 0
   },
   {
    "name": "Quantum Machine Intelligence",
-   "last_run": "2026-12-08T06:57:22Z",
+   "last_run": "2026-12-08T07:00:25Z",
    "last_error": null,
-   "last_new": 20
+   "last_new": 0
   },
   {
    "name": "AAPPS Bulletin",
-   "last_run": "2026-12-08T06:57:22Z",
+   "last_run": "2026-12-08T07:00:25Z",
    "last_error": null,
-   "last_new": 20
+   "last_new": 0
   },
   {
    "name": "Quantum Information Processing",
-   "last_run": "2026-12-08T06:57:22Z",
+   "last_run": "2026-12-08T07:00:25Z",
    "last_error": null,
-   "last_new": 20
+   "last_new": 0
   },
   {
    "name": "New Journal of Physics",
-   "last_run": "2026-12-08T06:57:22Z",
-   "last_error": "HTTPError: HTTP Error 403: Forbidden",
-   "last_new": 0
+   "last_run": "2026-12-08T07:00:25Z",
+   "last_error": null,
+   "last_new": 60
   },
   {
    "name": "Quantum Science and Technology",
-   "last_run": "2026-12-08T06:57:22Z",
-   "last_error": "HTTPError: HTTP Error 403: Forbidden",
-   "last_new": 0
+   "last_run": "2026-12-08T07:00:25Z",
+   "last_error": null,
+   "last_new": 60
   },
   {
    "name": "Reports on Progress in Physics",
-   "last_run": "2026-12-08T06:57:22Z",
-   "last_error": "HTTPError: HTTP Error 403: Forbidden",
-   "last_new": 0
+   "last_run": "2026-12-08T07:00:25Z",
+   "last_error": null,
+   "last_new": 60
   },
   {
    "name": "Advanced Quantum Technologies",
-   "last_run": "2026-12-08T06:57:22Z",
+   "last_run": "2026-12-08T07:00:25Z",
    "last_error": null,
-   "last_new": 58
+   "last_new": 0
   },
   {
    "name": "SCPMA",
-   "last_run": "2026-12-08T06:57:22Z",
+   "last_run": "2026-12-08T07:00:25Z",
    "last_error": null,
-   "last_new": 60
+   "last_new": 0
   },
   {
    "name": "SCIS",
-   "last_run": "2026-12-08T06:57:22Z",
+   "last_run": "2026-12-08T07:00:25Z",
    "last_error": null,
-   "last_new": 60
+   "last_new": 0
   },
   {
    "name": "Frontiers of Physics",
-   "last_run": "2026-12-08T06:57:22Z",
+   "last_run": "2026-12-08T07:00:25Z",
    "last_error": null,
-   "last_new": 60
+   "last_new": 1
   }
  ],
  "batches": [
@@ -213,6 +220,11 @@
    "file": "2026-12-08T06-57-22Z.json",
    "time": "2026-12-08T06:57:22Z",
    "count": 1398
+  },
+  {
+   "file": "2026-12-08T07-00-25Z.json",
+   "time": "2026-12-08T07:00:25Z",
+   "count": 381
   }
  ]
 }
