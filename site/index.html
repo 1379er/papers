@@ -199,7 +199,7 @@ const rank = name => { const i = state.order.indexOf(name); return i < 0 ? state
 const pubOf = p => p.published || "";
 const newer = (a, b) => pubOf(a) < pubOf(b) ? 1 : pubOf(a) > pubOf(b) ? -1 : a.ord < b.ord ? 1 : a.ord > b.ord ? -1 : 0;
 // 期刊改过名字时，把旧名字归到新名字下（否则旧批次会显示成另一本"期刊"，排在最后）
-const RENAMED = { "arXiv quant-ph": "arXiv" };
+const RENAMED = { "arXiv quant-ph": "arXiv", "Nature Communications (Physical sciences)": "Nature Communications" };
 const fixName = p => { const n = RENAMED[p.source]; if (n) { p.source = n; return true; } return false; };
 
 // ---------- 本地数据：论文和标记都存在这台手机的浏览器里 (IndexedDB) ----------
