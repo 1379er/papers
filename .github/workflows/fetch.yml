@@ -46,10 +46,6 @@ jobs:
           git diff --cached --quiet || git commit -m "fetch $(date -u +%Y-%m-%dT%H:%MZ)"
           git push
 
-      # 把页面版本号写进发布的网页（只改发布内容，不提交回仓库），手机据此发现新版本并自动刷新
-      - name: 写入页面版本
-        run: sed -i "s/__PAGE_VERSION__/$(sha1sum site/index.html | cut -c1-10)/" site/index.html
-
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
