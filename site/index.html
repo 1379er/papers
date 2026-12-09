@@ -390,12 +390,13 @@ function renderHeader() {
 
   // 期刊条：未读页默认停在第一本有未读的期刊上，"全部"放最后
   const names = s.sources.map(x => x.source);
-  if (state.source === null || (state.source && !names.includes(state.source))) {
+  // 未读页没有"全部"，总是停在某一本期刊上
+  if (state.source === null || (state.source && !names.includes(state.source)) || (isNew && state.source === "")) {
     state.source = isNew && names.length ? names[0] : "";
   }
   const total = s.sources.reduce((a, x) => a + x.n, 0);
   const allChip = { source: "", n: total };
-  const chipList = isNew ? s.sources.concat([allChip]) : [allChip].concat(s.sources);
+  const chipList = isNew ? s.sources : [allChip].concat(s.sources);
   const chips = $("chips");
   chips.replaceChildren();
   let active = null;
