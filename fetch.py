@@ -20,6 +20,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 BASE = Path(__file__).resolve().parent
 FEEDS_PATH = BASE / "feeds.txt"
@@ -27,6 +28,7 @@ SEEN_PATH = BASE / "state" / "seen.txt"
 DATA_DIR = BASE / "site" / "data"
 BATCH_DIR = DATA_DIR / "batches"
 INDEX_PATH = DATA_DIR / "index.json"
+FIXES_PATH = DATA_DIR / "fixes.json"   # 已发出论文的日期校正 {id: 日期}，手机页面会读取
 RETENTION_DAYS = int(os.environ.get("RETENTION_DAYS", "30"))
 USER_AGENT = "Mozilla/5.0 (compatible; paper-feed/1.0; personal RSS reader)"
 
@@ -80,6 +82,28 @@ def norm_date(raw):
         return parsedate_to_datetime(raw).date().isoformat()
     except (TypeError, ValueError):
         return raw[:10]
+
+
+ARXIV_TZ = ZoneInfo("America/New_York")
+
+
+def arxiv_listing_date(raw):
+    """arXiv 查询接口只给投稿时间，按 arXiv 的公布规则推算它出现在哪天的列表里：
+    美东时间工作日 14:00 截稿，截稿后的下一个工作日的列表（当晚 20:00 公布）。
+    节假日不公布时会推算偏早，之后 RSS 看到这篇时会按官方日期校正（见 fixes.json）。"""
+    try:
+        t = datetime.fromisoformat(raw.strip().replace("Z", "+00:00")).astimezone(ARXIV_TZ)
+    except ValueError:
+        return norm_date(raw)
+    d = t.date()
+    if t.hour >= 14:
+        d += timedelta(days=1)
+    while d.weekday() >= 5:      # 截稿日落在周末，顺延到周一
+        d += timedelta(days=1)
+    d += timedelta(days=1)       # 列表日期是截稿日的下一个工作日
+    while d.weekday() >= 5:
+        d += timedelta(days=1)
+    return d.isoformat()
 
 
 def doi_from_link(link):
@@ -170,7 +194,7 @@ def parse_feed(data):
         if local(el.tag) not in ("item", "entry"):
             continue
         f = {"title": "", "link": "", "desc": "", "content": "", "authors": [],
-             "date": "", "doi": "", "announce": ""}
+             "date": "", "rawdate": "", "doi": "", "announce": ""}
         for ch in el:
             name = local(ch.tag)
             text = (ch.text or "").strip()
@@ -197,6 +221,7 @@ def parse_feed(data):
             elif name in ("date", "pubDate", "published", "updated"):
                 if text and (not f["date"] or name in ("date", "published")):
                     f["date"] = norm_date(text)
+                    f["rawdate"] = text
             elif name == "doi":
                 f["doi"] = text
             elif name == "identifier" and not f["doi"]:
@@ -226,6 +251,9 @@ def parse_feed(data):
         if arxiv:
             f["link"] = "https://arxiv.org/abs/" + arxiv.group(1)
             f["doi"] = ""
+            # 显示公布日期：RSS 给的就是当天列表的日期；查询接口给的是投稿时间，要推算
+            if not f["announce"]:
+                f["date"] = arxiv_listing_date(f["rawdate"])
         items.append({
             "title": f["title"],
             "link": f["link"],
@@ -235,6 +263,7 @@ def parse_feed(data):
             "doi": f["doi"],
             "key": ("doi:" + f["doi"].lower()) if f["doi"] else
                    ("arxiv:" + arxiv.group(1)) if arxiv else f["link"],
+            "official_date": bool(arxiv and f["announce"]),   # arXiv RSS：官方公布日期，可用来校正
         })
     return items
 
@@ -253,6 +282,32 @@ def paper_id(key):
     return hashlib.sha1(key.encode("utf-8")).hexdigest()[:14]
 
 
+def apply_fixes(new_fixes, keep_files):
+    """把日期校正写进云端的批次文件，并合并到 fixes.json（手机上已经取过的论文靠它改日期）。"""
+    try:
+        fixes = json.loads(FIXES_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        fixes = {}
+    fixes.update(new_fixes)
+    alive = set()
+    for f in BATCH_DIR.glob("*.json"):
+        if f.name not in keep_files:
+            continue
+        data = json.loads(f.read_text(encoding="utf-8"))
+        changed = False
+        for p in data:
+            alive.add(p["id"])
+            d = fixes.get(p["id"])
+            if d and p.get("published") != d:
+                p["published"] = d
+                changed = True
+        if changed:
+            f.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    fixes = {k: v for k, v in sorted(fixes.items()) if k in alive}  # 批次过期了，校正也不用留
+    FIXES_PATH.write_text(json.dumps(fixes, ensure_ascii=False, indent=0), encoding="utf-8")
+    return len(new_fixes)
+
+
 def main():
     now = datetime.now(timezone.utc).replace(microsecond=0)
     stamp = now.strftime("%Y-%m-%dT%H-%M-%SZ")
@@ -267,12 +322,14 @@ def main():
         index = {"batches": []}
 
     feeds = load_feeds()
-    papers, new_keys, status = [], [], []
+    papers, new_keys, status, fixes = [], [], [], {}
     for name, url in feeds:
         err, added = None, 0
         try:
             for it in reversed(fetch_items(url)):  # 源里最新的在前；倒序后，同一批里靠后的更新
                 if it["key"] in seen:
+                    if it.get("official_date") and it["published"]:
+                        fixes[paper_id(it["key"])] = it["published"]  # 以前按推算日期发出的，用官方日期校正
                     continue
                 seen.add(it["key"])
                 new_keys.append(it["key"])
@@ -304,6 +361,8 @@ def main():
     for f in BATCH_DIR.glob("*.json"):
         if f.name not in keep_files:
             f.unlink()
+
+    apply_fixes(fixes, keep_files)
 
     INDEX_PATH.write_text(json.dumps({
         "updated": now_iso,

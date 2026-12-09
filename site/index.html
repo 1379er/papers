@@ -300,6 +300,16 @@ async function takeNew() {
     meta.ingested.push(b.file);
     saveMeta();
   }
+  // 云端校正过日期的论文（比如 arXiv 按官方公布日期），把这台手机上存的也改过来
+  try {
+    const fixes = await getJSON("data/fixes.json");
+    const fixed = [];
+    for (const [id, d] of Object.entries(fixes)) {
+      const p = papers.get(id);
+      if (p && p.published !== d) { p.published = d; fixed.push(p); }
+    }
+    await idbPut(fixed);
+  } catch (e) {}
   meta.ingested = meta.ingested.filter(f => idx.batches.some(b => b.file === f));
   meta.lastTake = { at: new Date().toISOString(), n: added, cloud: idx.updated };
   saveMeta();
