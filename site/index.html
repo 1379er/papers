@@ -577,7 +577,7 @@ function renderActions() {
       window.scrollTo(0, 0);
       if (ids.length) {
         const moved = from && state.source && state.source !== from ? "，接着看 " + state.source : "";
-        toast("已清掉 " + ids.length + " 篇" + moved, undoLast);
+        toast("已清掉 " + ids.length + " 篇" + moved);
       }
     };
     const u = el("button", "undo", "撤回");
