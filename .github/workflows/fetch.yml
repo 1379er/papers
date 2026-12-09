@@ -42,11 +42,26 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git diff --cached --quiet || git commit -m "fetch $(date -u +%Y-%m-%dT%H:%MZ)"
-          # 运行期间如果有人推送了新提交，直接 push 会被拒绝：先变基到最新的 main 再推，最多试 3 次
+          commit() {
+            git add -A
+            git diff --cached --quiet || git commit -m "fetch $(date -u +%Y-%m-%dT%H:%MZ)"
+          }
+          commit
+          # 运行期间如果有人推送了新提交，直接 push 会被拒绝：先变基到最新的 main 再推。
+          # 如果另一次运行刚好也提交了数据（index.json / seen.txt 冲突），就丢掉这次的结果，
+          # 换成最新的 main 重新抓一遍再提交。最多试 3 次。
           for i in 1 2 3; do
-            git pull --rebase origin main && git push && exit 0
+            if git pull --rebase origin main; then
+              git push && exit 0
+            else
+              echo "数据和远端冲突，基于最新的 main 重新抓取"
+              git rebase --abort || true
+              git fetch origin main
+              git reset --hard origin/main
+              git clean -fd site/data state
+              python3 fetch.py
+              commit
+            fi
             sleep 5
           done
           exit 1
