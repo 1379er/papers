@@ -13,67 +13,72 @@
 #   3) crossref-pub:<ISSN>  通过 Crossref 查最近 7 天出版的论文，给 RSS 不全的期刊做备份
 #   4) link:<网址>  不抓取，手机上每天显示一张指向这个网址的卡片（看完点"本刊看完"）
 
-# ---- arXiv ----
-# 两个来源互为备份（同名的两行会合并成一本，重复的论文只出现一次）：
-# RSS 每天只保留当天一批；查询接口返回最近 200 篇，能覆盖好几天
+# ---- 期刊（显示顺序就是这里的先后）----
+
+# arXiv：两个来源互为备份（同名的两行会合并成一本，重复的论文只出现一次）。
+# RSS 每天只保留当天一批；查询接口返回最近 200 篇，能覆盖好几天。
 arXiv | https://rss.arxiv.org/rss/quant-ph
 arXiv | https://export.arxiv.org/api/query?search_query=cat:quant-ph&sortBy=submittedDate&sortOrder=descending&max_results=200
 
-# ---- APS ----
-# 每本加一行 Crossref 备份（同名两行合并去重），补 RSS 偶尔漏掉的已发表论文（补上的一般没有摘要）。
+# APS：每本加一行 Crossref 备份（同名两行合并去重），补 RSS 偶尔漏掉的已发表论文（补上的一般没有摘要）。
 # Crossref 里还有已接收未发表（accepted）的论文：RSS 有结果时不显示；RSS 没结果（出错）时才显示。
 # RSS 那行必须写在 crossref-pub 那行前面。
+APS Open Science | http://feeds.aps.org/rss/recent/apsos.xml
+APS Open Science | crossref-pub:3070-2240
+PRA | http://feeds.aps.org/rss/recent/pra.xml
+PRA | crossref-pub:2469-9934
+PR Applied | http://feeds.aps.org/rss/recent/prapplied.xml
+PR Applied | crossref-pub:2331-7019
+PRB | http://feeds.aps.org/rss/recent/prb.xml
+PRB | crossref-pub:2469-9969
 PRL | http://feeds.aps.org/rss/recent/prl.xml
 PRL | crossref-pub:1079-7114
+PR Research | http://feeds.aps.org/rss/recent/prresearch.xml
+PR Research | crossref-pub:2643-1564
 PRX | http://feeds.aps.org/rss/recent/prx.xml
 PRX | crossref-pub:2160-3308
 PRX Quantum | http://feeds.aps.org/rss/recent/prxquantum.xml
 PRX Quantum | crossref-pub:2691-3399
 PRX Intelligence | http://feeds.aps.org/rss/recent/prxintelligence.xml
 PRX Intelligence | crossref-pub:3070-0329
-PR Research | http://feeds.aps.org/rss/recent/prresearch.xml
-PR Research | crossref-pub:2643-1564
-PR Applied | http://feeds.aps.org/rss/recent/prapplied.xml
-PR Applied | crossref-pub:2331-7019
-PRA | http://feeds.aps.org/rss/recent/pra.xml
-PRA | crossref-pub:2469-9934
-PRB | http://feeds.aps.org/rss/recent/prb.xml
-PRB | crossref-pub:2469-9969
 RMP | http://feeds.aps.org/rss/recent/rmp.xml
 RMP | crossref-pub:1539-0756
-APS Open Science | http://feeds.aps.org/rss/recent/apsos.xml
-APS Open Science | crossref-pub:3070-2240
 
-# ---- Nature 系列 ----
+# Nature 系列
+npj Quantum Information | https://www.nature.com/npjqi.rss
+Communications Physics | https://www.nature.com/commsphys.rss
+Nature Communications | https://www.nature.com/subjects/physical-sciences/ncomms.rss
 Nature Physics | https://www.nature.com/nphys.rss
 Nature Machine Intelligence | https://www.nature.com/natmachintell.rss
 Nature Computational Science | https://www.nature.com/natcomputsci.rss
-Nature Communications | https://www.nature.com/subjects/physical-sciences/ncomms.rss
-Communications Physics | https://www.nature.com/commsphys.rss
-npj Quantum Information | https://www.nature.com/npjqi.rss
 
-# ---- Quantum（用 Crossref）----
+# Quantum：用 Crossref
 Quantum | crossref:2521-327X
 
-# ---- Springer ----
+# Springer
 EPJ Quantum Technology | https://link.springer.com/search.rss?facet-content-type=Article&facet-journal-id=40507&channel-name=x
 Quantum Machine Intelligence | https://link.springer.com/search.rss?facet-content-type=Article&facet-journal-id=42484&channel-name=x
 AAPPS Bulletin | https://link.springer.com/search.rss?facet-content-type=Article&facet-journal-id=43673&channel-name=x
-Quantum Information Processing | https://link.springer.com/search.rss?facet-content-type=Article&facet-journal-id=11128&channel-name=x
 
-# ---- IOP（官网 RSS 拒绝 GitHub 服务器访问，用 Crossref）----
-New Journal of Physics | crossref:1367-2630
-Quantum Science and Technology | crossref:2058-9565
-Reports on Progress in Physics | crossref:0034-4885
-
-# ---- Wiley（用 Crossref）----
+# Wiley：用 Crossref
 Advanced Quantum Technologies | crossref:2511-9044
 
-# ---- 没有 RSS，用 Crossref ----
+# IOP：官网 RSS 拒绝 GitHub 服务器访问，用 Crossref
+New Journal of Physics | crossref:1367-2630
+Quantum Science and Technology | crossref:2058-9565
+
+# 没有 RSS，用 Crossref
+Frontiers of Physics | crossref:2095-0462
+
+# IOP：用 Crossref
+Reports on Progress in Physics | crossref:0034-4885
+
+# Springer
+Quantum Information Processing | https://link.springer.com/search.rss?facet-content-type=Article&facet-journal-id=11128&channel-name=x
+
 # SCPMA 和 SCIS：Just Accepted 没有公开的订阅源，写成 link:网址，手机上每天固定显示一张 Just Accepted 卡片
 # （排在本刊最上面，不管当天有没有新论文）；下面是 Springer 上正式发表的论文。
 SCPMA | link:https://www.sciengine.com/SCPMA/articles-in-press
 SCPMA | https://link.springer.com/search.rss?facet-content-type=Article&facet-journal-id=11433&channel-name=x
 SCIS | link:https://www.sciengine.com/SCIS/articles-in-press
 SCIS | https://link.springer.com/search.rss?facet-content-type=Article&facet-journal-id=11432&channel-name=x
-Frontiers of Physics | crossref:2095-0462
