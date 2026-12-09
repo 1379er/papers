@@ -281,6 +281,13 @@ async function takeNew() {
   const idx = await getJSON("data/index.json");
   applyIndex(idx);
   const cutoff = Date.now() - state.retain * 864e5;
+  // 云端撤回的论文（比如混进来的 accepted）：未读的删掉；点过星、读过的保留
+  try {
+    const drop = await getJSON("data/drop.json");
+    const gone = drop.filter(id => papers.has(id) && papers.get(id).status === "new");
+    gone.forEach(id => papers.delete(id));
+    await idbDel(gone);
+  } catch (e) {}
   const todo = idx.batches.filter(b => !meta.ingested.includes(b.file) && Date.parse(b.time) >= cutoff);
   let added = 0;
   for (const b of todo) {

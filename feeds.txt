@@ -19,8 +19,9 @@ arXiv | https://rss.arxiv.org/rss/quant-ph
 arXiv | https://export.arxiv.org/api/query?search_query=cat:quant-ph&sortBy=submittedDate&sortOrder=descending&max_results=200
 
 # ---- APS ----
-# APS 的 RSS 每期只放一部分论文（常漏一半以上），所以每本都加一行 Crossref 备份，
-# 按出版日期补上最近 7 天漏掉的（这些补上的一般没有摘要）。同名两行会合并去重。
+# 每本加一行 Crossref 备份（同名两行合并去重），补 RSS 偶尔漏掉的已发表论文（补上的一般没有摘要）。
+# Crossref 里还有已接收未发表（accepted）的论文：RSS 有结果时不显示；RSS 没结果（出错）时才显示。
+# RSS 那行必须写在 crossref-pub 那行前面。
 PRL | http://feeds.aps.org/rss/recent/prl.xml
 PRL | crossref-pub:1079-7114
 PRX | http://feeds.aps.org/rss/recent/prx.xml

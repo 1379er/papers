@@ -28,6 +28,7 @@ SEEN_PATH = BASE / "state" / "seen.txt"
 DATA_DIR = BASE / "site" / "data"
 BATCH_DIR = DATA_DIR / "batches"
 INDEX_PATH = DATA_DIR / "index.json"
+DROP_PATH = DATA_DIR / "drop.json"     # 撤回的论文 id（比如混进来的 accepted），手机页面会删掉未读的
 FIXES_PATH = DATA_DIR / "fixes.json"   # 已发出论文的日期校正 {id: 日期}，手机页面会读取
 RETENTION_DAYS = int(os.environ.get("RETENTION_DAYS", "30"))
 USER_AGENT = "Mozilla/5.0 (compatible; paper-feed/1.0; personal RSS reader)"
@@ -154,7 +155,7 @@ def fetch_crossref_recent(issn, days=7):
     不能按登记时间查：APS 往往提前几周登记 DOI，论文上线时它早已排到后面去了。"""
     today = datetime.now(timezone.utc).date()
     url = ("https://api.crossref.org/journals/%s/works?filter=from-pub-date:%s,until-pub-date:%s"
-           "&sort=published&order=desc&rows=1000&select=DOI,title,author,issued,abstract,type"
+           "&sort=published&order=desc&rows=1000&select=DOI,title,author,issued,abstract,type,volume,article-number"
            % (issn, today - timedelta(days=days), today))
     data = json.loads(fetch_url(url))
     items = []
@@ -175,6 +176,8 @@ def fetch_crossref_recent(issn, days=7):
             "published": "-".join("%02d" % x for x in parts),
             "doi": doi,
             "key": "doi:" + doi.lower(),
+            # APS 在论文被接收时就登记 DOI，这时还没有卷号；正式发表后才有卷号 / 文章号
+            "accepted_only": not (it.get("volume") or it.get("article-number")),
         })
     return items
 
@@ -323,10 +326,18 @@ def main():
 
     feeds = load_feeds()
     papers, new_keys, status, fixes = [], [], [], {}
+    has_recent = set()   # 这次有正式发表（recent）结果的期刊名
     for name, url in feeds:
         err, added = None, 0
         try:
-            for it in reversed(fetch_items(url)):  # 源里最新的在前；倒序后，同一批里靠后的更新
+            got = fetch_items(url)
+            if not url.lower().startswith("crossref-pub:") and got:
+                has_recent.add(name)
+            for it in reversed(got):  # 源里最新的在前；倒序后，同一批里靠后的更新
+                # 有 recent 结果的期刊不显示 accepted；没有 recent（比如 RSS 出错）才显示 accepted。
+                # feeds.txt 里 RSS 那行要写在 crossref-pub 那行前面。
+                if it.get("accepted_only") and name in has_recent:
+                    continue
                 if it["key"] in seen:
                     if it.get("official_date") and it["published"]:
                         fixes[paper_id(it["key"])] = it["published"]  # 以前按推算日期发出的，用官方日期校正
@@ -363,6 +374,13 @@ def main():
             f.unlink()
 
     apply_fixes(fixes, keep_files)
+    # 撤回名单里的论文又被正式抓到了，就不再撤回
+    try:
+        drop = set(json.loads(DROP_PATH.read_text(encoding="utf-8")))
+    except (OSError, ValueError):
+        drop = set()
+    drop -= {p["id"] for p in papers}
+    DROP_PATH.write_text(json.dumps(sorted(drop)), encoding="utf-8")
 
     INDEX_PATH.write_text(json.dumps({
         "updated": now_iso,
