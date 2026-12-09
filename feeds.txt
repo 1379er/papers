@@ -70,8 +70,10 @@ Reports on Progress in Physics | crossref:0034-4885
 Advanced Quantum Technologies | crossref:2511-9044
 
 # ---- 没有 RSS，用 Crossref ----
-# SCPMA 和 SCIS 看的是官网 Latest Online 里的 Just Accepted，没有公开的订阅源，所以写成 link:网址。
-# 手机上它们和其他期刊一样出现在期刊栏里，每天一张卡片，点"打开原文"去官网看，看完点"本刊看完"。
+# SCPMA 和 SCIS：Just Accepted 没有公开的订阅源，写成 link:网址，手机上每天固定显示一张 Just Accepted 卡片
+# （排在本刊最上面，不管当天有没有新论文）；下面是 Springer 上正式发表的论文。
 SCPMA | link:https://www.sciengine.com/SCPMA/articles-in-press
+SCPMA | https://link.springer.com/search.rss?facet-content-type=Article&facet-journal-id=11433&channel-name=x
 SCIS | link:https://www.sciengine.com/SCIS/articles-in-press
+SCIS | https://link.springer.com/search.rss?facet-content-type=Article&facet-journal-id=11432&channel-name=x
 Frontiers of Physics | crossref:2095-0462

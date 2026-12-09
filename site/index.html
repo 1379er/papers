@@ -197,7 +197,9 @@ const mdhm = d => pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + hm(d);
 const rank = name => { const i = state.order.indexOf(name); return i < 0 ? state.order.length : i; };
 // 按期刊的发表日期排序，新的在前；同一天的再按抓取先后
 const pubOf = p => p.published || "";
-const newer = (a, b) => pubOf(a) < pubOf(b) ? 1 : pubOf(a) > pubOf(b) ? -1 : a.ord < b.ord ? 1 : a.ord > b.ord ? -1 : 0;
+const isLink = p => p.id.startsWith("link:");   // Just Accepted 链接卡片：排在本刊最上面
+const newer = (a, b) => isLink(b) - isLink(a) ||
+  (pubOf(a) < pubOf(b) ? 1 : pubOf(a) > pubOf(b) ? -1 : a.ord < b.ord ? 1 : a.ord > b.ord ? -1 : 0);
 // 期刊改过名字时，把旧名字归到新名字下（否则旧批次会显示成另一本"期刊"，排在最后）
 const RENAMED = { "arXiv quant-ph": "arXiv", "Nature Communications (Physical sciences)": "Nature Communications" };
 const fixName = p => { const n = RENAMED[p.source]; if (n) { p.source = n; return true; } return false; };
@@ -314,13 +316,17 @@ async function takeNew() {
   const linkCards = [];
   for (const l of state.links) {
     const id = "link:" + l.name + ":" + today;
-    if (papers.has(id)) continue;
+    const title = l.name + " · Just Accepted";
+    if (papers.has(id)) {   // 今天的卡片已经有了：标题、链接按最新设置更新
+      const p = papers.get(id);
+      if (p.title !== title || p.abstract || p.link !== l.url) { p.title = title; p.abstract = ""; p.link = l.url; linkCards.push(p); }
+      continue;
+    }
     for (const p of papers.values()) {
       if (p.source === l.name && p.status === "new" && p.id.startsWith("link:")) { p.status = "read"; linkCards.push(p); }
     }
     const now = new Date().toISOString();
-    const p = { id, source: l.name, title: l.name + " · Just Accepted（官网列表）", authors: "",
-      abstract: "这本期刊的 Just Accepted 没有订阅源。点下面「打开原文」去官网看，看完回来点「本刊看完」。",
+    const p = { id, source: l.name, title, authors: "", abstract: "",
       link: l.url, doi: "", published: today, status: "new", seen: now, ord: now + "#link" };
     papers.set(id, p);
     linkCards.push(p);
@@ -446,7 +452,7 @@ function baseStatus() { return state.status === "new" ? "new" : state.status ===
 function card(p) {
   const c = el("div", "card" + (p.status === "starred" ? " starred" : ""));
   const body = el("div", "body");
-  const metaLine = [state.source ? "" : p.source, p.published].filter(Boolean).join(" · ");
+  const metaLine = [state.source ? "" : p.source, isLink(p) ? "" : p.published].filter(Boolean).join(" · ");
   if (metaLine) body.appendChild(el("div", "meta", metaLine));
   body.appendChild(el("div", "title", p.title));
   if (p.authors) body.appendChild(el("div", "authors", p.authors));
@@ -491,8 +497,8 @@ function renderList() {
   }
   let group = null;
   for (const p of shown) {
-    const g = state.source ? pubOf(p) : p.source;
-    if (g !== group) {
+    const g = state.source ? (isLink(p) ? "link" : pubOf(p)) : p.source;
+    if (g !== group && !(state.source && isLink(p))) {
       group = g;
       const h = el("div", "group");
       if (state.source) h.textContent = pubOf(p) ? pubOf(p).slice(5) + " 发表" : "发表日期未知";
