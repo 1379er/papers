@@ -120,6 +120,7 @@ footer button {
 }
 footer button.primary { background: var(--btn); color: var(--btn-text); border-color: var(--btn); font-weight: 600; }
 footer button:disabled { opacity: .4; }
+footer button.undo { flex: none; padding: 13px 16px; }
 .toast {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(100px + env(safe-area-inset-bottom));
   background: var(--btn); color: var(--btn-text); padding: 10px 16px; border-radius: 999px;
@@ -235,6 +236,36 @@ let meta = { ingested: [], lastTake: null, order: [] };
 try { meta = Object.assign(meta, JSON.parse(localStorage.getItem("pf_meta") || "{}")); } catch (e) {}
 const saveMeta = () => { try { localStorage.setItem("pf_meta", JSON.stringify(meta)); } catch (e) {} };
 state.order = meta.order || [];
+
+// 未读页的操作记录（"本刊看完"、点 ☆），"撤回"按钮一步步往回退；存 localStorage，刷新页面也还在
+let undoStack = [];
+try { undoStack = JSON.parse(localStorage.getItem("pf_undo") || "[]"); } catch (e) {}
+const saveUndo = () => { try { localStorage.setItem("pf_undo", JSON.stringify(undoStack)); } catch (e) {} };
+async function markUndoable(ids, status, label) {
+  const changes = [];
+  for (const id of ids) { const p = papers.get(id); if (p && p.status !== status) changes.push([id, p.status, status]); }
+  await mark(ids, status);
+  if (!changes.length) return;
+  undoStack.push({ label, source: state.source, changes });
+  if (undoStack.length > 30) undoStack.shift();
+  saveUndo();
+}
+async function undoLast() {
+  const h = undoStack.pop();
+  if (!h) return;
+  saveUndo();
+  // 之后在别的页面又改过的论文不动，只退回还停在这一步结果上的
+  const back = {};
+  for (const [id, from, to] of h.changes) {
+    const p = papers.get(id);
+    if (p && p.status === to) (back[from] = back[from] || []).push(id);
+  }
+  try { for (const st in back) await mark(back[st], st); } catch (e) { toast("保存失败"); }
+  if (state.status === "new" && h.source) state.source = h.source;
+  reload();
+  window.scrollTo(0, 0);
+  toast("已撤回：" + h.label);
+}
 
 async function mark(ids, status) {
   const changed = [];
@@ -471,7 +502,10 @@ function card(p) {
     const next = p.status === "starred" ? baseStatus() : "starred";
     c.classList.toggle("starred", next === "starred");
     star.textContent = next === "starred" ? "★" : "☆";
-    try { await mark([p.id], next); } catch (e) { toast("保存失败"); }
+    try {
+      if (state.status === "new") await markUndoable([p.id], next, (next === "starred" ? "选中 " : "取消选中 ") + p.title.slice(0, 12) + "…");
+      else await mark([p.id], next);
+    } catch (e) { toast("保存失败"); }
     renderActions();
   };
   c.appendChild(body);
@@ -533,7 +567,7 @@ function renderActions() {
     b.onclick = async () => {
       const ids = rest.map(p => p.id);
       const from = state.source;
-      await mark(ids, "read");
+      await markUndoable(ids, "read", (from || "全部") + " 清掉 " + ids.length + " 篇");
       if (from) {
         // 这本还有没显示完的就留在这本，否则跳到下一本有未读的期刊
         const names = summary().sources.map(x => x.source);
@@ -543,10 +577,13 @@ function renderActions() {
       window.scrollTo(0, 0);
       if (ids.length) {
         const moved = from && state.source && state.source !== from ? "，接着看 " + state.source : "";
-        toast("已清掉 " + ids.length + " 篇" + moved, async () => { await mark(ids, "new"); state.source = from; reload(); });
+        toast("已清掉 " + ids.length + " 篇" + moved, undoLast);
       }
     };
-    row.appendChild(b);
+    const u = el("button", "undo", "撤回");
+    u.disabled = !undoStack.length;
+    u.onclick = undoLast;
+    row.append(b, u);
   } else if (state.status === "starred") {
     const n = state.papers.filter(p => p.status === "starred").length;
     const copy = el("button", "primary", "复制清单" + (n ? "（" + n + " 篇）" : ""));
