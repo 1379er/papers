@@ -1,7 +1,7 @@
 # 订阅源列表。每行格式:   显示名称 | 地址
 # 以 # 开头的行会被忽略。改完后下一次定时抓取自动生效。
 #
-# 地址有两种:
+# 地址有几种:
 #   1) RSS 地址。常见规律:
 #        APS:      http://feeds.aps.org/rss/recent/<期刊缩写>.xml
 #        Nature:   https://www.nature.com/<期刊缩写>.rss
@@ -11,6 +11,7 @@
 #        Wiley:    https://onlinelibrary.wiley.com/feed/<去掉横线的ISSN>/most-recent
 #   2) 没有 RSS 的期刊写  crossref:<ISSN>  （通过 Crossref 查最近登记的论文，一般没有摘要）
 #   3) crossref-pub:<ISSN>  通过 Crossref 查最近 7 天出版的论文，给 RSS 不全的期刊做备份
+#   4) link:<网址>  不抓取，手机上每天显示一张指向这个网址的卡片（看完点"本刊看完"）
 
 # ---- arXiv ----
 # 两个来源互为备份（同名的两行会合并成一本，重复的论文只出现一次）：
@@ -69,8 +70,8 @@ Reports on Progress in Physics | crossref:0034-4885
 Advanced Quantum Technologies | crossref:2511-9044
 
 # ---- 没有 RSS，用 Crossref ----
-# SCPMA 和 SCIS 不自动抓：要看的是官网 Latest Online 里的 Just Accepted，没有公开的订阅源，
-# Crossref 只有晚几周的 Springer 正式版。手机页面"未读"页顶部有直达官网的链接。
-# SCPMA | crossref:1674-7348
-# SCIS | crossref:1674-733X
+# SCPMA 和 SCIS 看的是官网 Latest Online 里的 Just Accepted，没有公开的订阅源，所以写成 link:网址。
+# 手机上它们和其他期刊一样出现在期刊栏里，每天一张卡片，点"打开原文"去官网看，看完点"本刊看完"。
+SCPMA | link:https://www.sciengine.com/SCPMA/articles-in-press
+SCIS | link:https://www.sciengine.com/SCIS/articles-in-press
 Frontiers of Physics | crossref:2095-0462

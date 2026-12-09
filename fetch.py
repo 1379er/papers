@@ -327,7 +327,11 @@ def main():
     feeds = load_feeds()
     papers, new_keys, status, fixes = [], [], [], {}
     has_recent = set()   # 这次有正式发表（recent）结果的期刊名
+    links = []           # link: 类型的期刊，不抓取，手机上每天显示一张链接卡片
     for name, url in feeds:
+        if url.lower().startswith("link:"):
+            links.append({"name": name, "url": url.split(":", 1)[1].strip()})
+            continue
         err, added = None, 0
         try:
             got = fetch_items(url)
@@ -386,6 +390,7 @@ def main():
         "updated": now_iso,
         "retention_days": RETENTION_DAYS,
         "order": [n for n, _ in feeds],
+        "links": links,
         "feeds": status,
         "batches": keep,
     }, ensure_ascii=False, indent=1), encoding="utf-8")

@@ -107,8 +107,6 @@ header {
   border: 1px dashed var(--line); border-radius: 12px; color: var(--muted);
 }
 .hint { font-size: 13px; color: var(--muted); margin: 14px 4px 0; }
-.extlinks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 8px 2px 0; font-size: 14px; color: var(--muted); }
-.extlinks a { color: var(--accent); text-decoration: none; }
 
 /* 底部操作栏 */
 footer {
@@ -160,12 +158,6 @@ details .err { color: #c0392b; }
     <div class="last" id="last"></div>
     <button id="refresh">抓取新论文</button>
   </div>
-  <!-- 这两本不自动抓（Just Accepted 没有公开的订阅源），直接去官网看 -->
-  <div class="extlinks" id="extlinks">
-    <span>手动查看 Just Accepted：</span>
-    <a href="https://www.sciengine.com/SCPMA/articles-in-press" target="_blank" rel="noopener">SCPMA ↗</a>
-    <a href="https://www.sciengine.com/SCIS/articles-in-press" target="_blank" rel="noopener">SCIS ↗</a>
-  </div>
   <input class="search" id="search" type="search" placeholder="搜索标题 / 作者 / 摘要" enterkeyhint="search">
   <div class="hint" id="hint" hidden></div>
   <div id="list"></div>
@@ -189,7 +181,7 @@ const PAGE = 100;  // 每次显示多少篇
 
 // source: null = 自动（未读页选第一本有未读的期刊，其他页选"全部"）；"" = 全部；其他 = 期刊名
 const state = { status: "new", source: null, q: "", all: [], papers: [], more: false, sub: "done",
-                order: [], feeds: [], retain: 30 };
+                order: [], feeds: [], links: [], retain: 30 };
 const $ = id => document.getElementById(id);
 
 function el(tag, cls, text) {
@@ -280,6 +272,7 @@ async function getJSON(path) {
 function applyIndex(idx) {
   state.order = meta.order = idx.order || [];
   state.feeds = idx.feeds || [];
+  state.links = idx.links || [];
   state.retain = idx.retention_days || 30;
   saveMeta();
 }
@@ -315,6 +308,25 @@ async function takeNew() {
     meta.ingested.push(b.file);
     saveMeta();
   }
+  // link: 类型的期刊（没有订阅源，比如 SCPMA / SCIS 的 Just Accepted）：每天放一张指向官网的卡片，
+  // 和其他期刊一样出现在期刊栏里，看完点"本刊看完"就从未读消失；前几天没看的旧卡片自动收起
+  const today = localDate(new Date());
+  const linkCards = [];
+  for (const l of state.links) {
+    const id = "link:" + l.name + ":" + today;
+    if (papers.has(id)) continue;
+    for (const p of papers.values()) {
+      if (p.source === l.name && p.status === "new" && p.id.startsWith("link:")) { p.status = "read"; linkCards.push(p); }
+    }
+    const now = new Date().toISOString();
+    const p = { id, source: l.name, title: l.name + " · Just Accepted（官网列表）", authors: "",
+      abstract: "这本期刊的 Just Accepted 没有订阅源。点下面「打开原文」去官网看，看完回来点「本刊看完」。",
+      link: l.url, doi: "", published: today, status: "new", seen: now, ord: now + "#link" };
+    papers.set(id, p);
+    linkCards.push(p);
+    added += 1;
+  }
+  await idbPut(linkCards);
   // 云端校正过日期的论文（比如 arXiv 按官方公布日期），把这台手机上存的也改过来
   try {
     const fixes = await getJSON("data/fixes.json");
@@ -393,7 +405,6 @@ function renderHeader() {
 
   // 抓取栏：今天还没点过按钮 -> 红色"今日未抓取"；点过 -> 蓝色，显示云端抓取完成时间和取出篇数
   $("fetchbar").hidden = !isNew;
-  $("extlinks").hidden = !isNew;
   $("feeds").hidden = !isNew || !state.feeds.length;
   const last = $("last");
   last.replaceChildren();
