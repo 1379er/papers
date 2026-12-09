@@ -69,6 +69,8 @@ Reports on Progress in Physics | crossref:0034-4885
 Advanced Quantum Technologies | crossref:2511-9044
 
 # ---- 没有 RSS，用 Crossref ----
-SCPMA | crossref:1674-7348
-SCIS | crossref:1674-733X
+# SCPMA 和 SCIS 不自动抓：要看的是官网 Latest Online 里的 Just Accepted，没有公开的订阅源，
+# Crossref 只有晚几周的 Springer 正式版。手机页面"未读"页顶部有直达官网的链接。
+# SCPMA | crossref:1674-7348
+# SCIS | crossref:1674-733X
 Frontiers of Physics | crossref:2095-0462

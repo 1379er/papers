@@ -107,6 +107,8 @@ header {
   border: 1px dashed var(--line); border-radius: 12px; color: var(--muted);
 }
 .hint { font-size: 13px; color: var(--muted); margin: 14px 4px 0; }
+.extlinks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 8px 2px 0; font-size: 14px; color: var(--muted); }
+.extlinks a { color: var(--accent); text-decoration: none; }
 
 /* 底部操作栏 */
 footer {
@@ -157,6 +159,12 @@ details .err { color: #c0392b; }
   <div class="fetchbar" id="fetchbar">
     <div class="last" id="last"></div>
     <button id="refresh">抓取新论文</button>
+  </div>
+  <!-- 这两本不自动抓（Just Accepted 没有公开的订阅源），直接去官网看 -->
+  <div class="extlinks" id="extlinks">
+    <span>手动查看 Just Accepted：</span>
+    <a href="https://www.sciengine.com/SCPMA/articles-in-press" target="_blank" rel="noopener">SCPMA ↗</a>
+    <a href="https://www.sciengine.com/SCIS/articles-in-press" target="_blank" rel="noopener">SCIS ↗</a>
   </div>
   <input class="search" id="search" type="search" placeholder="搜索标题 / 作者 / 摘要" enterkeyhint="search">
   <div class="hint" id="hint" hidden></div>
@@ -385,6 +393,7 @@ function renderHeader() {
 
   // 抓取栏：今天还没点过按钮 -> 红色"今日未抓取"；点过 -> 蓝色，显示云端抓取完成时间和取出篇数
   $("fetchbar").hidden = !isNew;
+  $("extlinks").hidden = !isNew;
   $("feeds").hidden = !isNew || !state.feeds.length;
   const last = $("last");
   last.replaceChildren();
