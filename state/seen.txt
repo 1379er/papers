@@ -4775,3 +4775,6 @@ arxiv:2612.41425
 arxiv:2612.41419
 doi:10.15302/frontphys.2026.124402
 doi:10.15302/frontphys.2027.044301
+doi:10.1103/ygvg-vdl8
+doi:10.1103/gs9k-3vfy
+doi:10.1103/y5x9-rycq
